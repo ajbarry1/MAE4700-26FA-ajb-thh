@@ -79,7 +79,7 @@ def recover_element_forces(u, connectivity, k_values) -> list:
 		j = element_nodes[1]
 		displacement_difference = u[j] - u[i]
 		internal_force = k_values[element_index] * displacement_difference
-		element_forces.append(internal_force)
+		element_forces.append(float(internal_force))
 
 	return element_forces
 
