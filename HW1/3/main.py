@@ -1,6 +1,6 @@
 import ast
 from pathlib import Path
-import numpy as np
+import numpy as np 
 
 # helper function to convert the info from the text files into a list 
 def read_input_file(file_name: str) -> object:
