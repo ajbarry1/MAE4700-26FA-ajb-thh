@@ -8,7 +8,7 @@ def read_input_list(filename: str) -> object:
 	file_path = Path(__file__).parent / filename
 	return ast.literal_eval(file_path.read_text())
 
-def write_output_list(filename, values):
+def write_output_list(filename, values): 
 	if isinstance(values, np.ndarray):
 		values = values.tolist()
 
