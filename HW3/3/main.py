@@ -130,7 +130,7 @@ def print_files():
 
 	for filename in filenames:
 		file_path = Path(__file__).parent / filename
-		print(f"===== {filename} =====")
+		print(f"{filename}")
 		print(file_path.read_text().strip())
 
 def main():
@@ -144,6 +144,17 @@ def main():
 	element_stiffnesses = np.array(read_input_list("element stiffnesses.txt"), dtype=float)
 	loads = read_input_list("external nodal forces.txt")
 	bcs = read_input_list("displacement BCs.txt")
+	thermal_alpha_path = Path(__file__).parent / "thermal expansion coeff.txt"
+	temperature_change_path = Path(__file__).parent / "temperature change.txt"
+	thermal = thermal_alpha_path.exists() or temperature_change_path.exists()
+	if thermal:
+		if not (thermal_alpha_path.exists() and temperature_change_path.exists()):
+			raise ValueError("Both thermal input files are required")
+		alpha = np.asarray(read_input_list("thermal expansion coeff.txt"), dtype=float)
+		dT = np.asarray(read_input_list("temperature change.txt"), dtype=float)
+	else:
+		alpha = None
+		dT = None
 
 	global_stiffness = assemble_global_stiffness(coords, connectivity, element_stiffnesses)
 	d, reactions = solve_system(global_stiffness, loads, bcs, ndim)
