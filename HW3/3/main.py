@@ -45,11 +45,24 @@ def element_stiffness(x1: np.ndarray, x2: np.ndarray, k: float) -> np.ndarray:
 	ke = k * np.outer(B, B)
 	return ke
 
+def element_thermal_force(x1, x2, k, alpha, dT):
+	L, n, B = element_operator(x1, x2)
+	return k * L * alpha * dT * B
+
 # assemble the element stiffness matrices into the global stiffness matrix
-def assemble_global_stiffness(coords, connectivity, element_stiffnesses) -> np.ndarray:
+def assemble_system(
+	coords,
+	connectivity,
+	element_stiffnesses,
+	loads,
+	alpha=None,
+	dT=None
+):
 	num_nodes, ndim = coords.shape
 	ndof = ndim * num_nodes
+
 	global_stiffness = np.zeros((ndof, ndof))
+	F = np.asarray(loads, dtype=float).reshape(-1).copy()
 
 	for e, nodes in enumerate(connectivity):
 		dofs = element_dofs(nodes, ndim)
@@ -65,7 +78,18 @@ def assemble_global_stiffness(coords, connectivity, element_stiffnesses) -> np.n
 
 		global_stiffness[np.ix_(dofs, dofs)] += element_stiffness_matrix
 
-	return global_stiffness
+		if alpha is not None:
+			thermal_force = element_thermal_force(
+				x1,
+				x2,
+				element_stiffnesses[e],
+				alpha[e],
+				dT[e]
+			)
+
+			F[dofs] += thermal_force
+
+	return global_stiffness, F
 
 # solve the global system with prescribed displacements
 def solve_system(K, loads, bcs, ndim):
@@ -101,19 +125,64 @@ def solve_system(K, loads, bcs, ndim):
 	return d, reactions
 
 # recover the internal axial force for each truss element
-def recover_internal_forces(coords, connectivity, element_stiffnesses, d, ndim) -> np.ndarray:
+def recover_internal_forces(
+	coords,
+	connectivity,
+	element_stiffnesses,
+	d,
+	ndim,
+	alpha=None,
+	dT=None
+) -> np.ndarray:
+
 	internal_forces = []
 
 	for e, nodes in enumerate(connectivity):
 		dofs = element_dofs(nodes, ndim)
 		element_displacements = d[dofs]
+
 		x1 = coords[nodes[0]]
 		x2 = coords[nodes[1]]
+
 		L, n, B = element_operator(x1, x2)
+
 		axial_extension = B @ element_displacements
-		internal_forces.append(element_stiffnesses[e] * axial_extension)
+
+		thermal_extension = 0.0
+		if alpha is not None:
+			thermal_extension = L * alpha[e] * dT[e]
+
+		internal_forces.append(
+			element_stiffnesses[e] * (
+				axial_extension - thermal_extension
+			)
+		)
 
 	return np.array(internal_forces)
+
+def recover_element_strains(
+	coords,
+	connectivity,
+	d,
+	ndim,
+	alpha,
+	dT,
+	element_index
+):
+	nodes = connectivity[element_index]
+	dofs = element_dofs(nodes, ndim)
+	element_displacements = d[dofs]
+
+	x1 = coords[nodes[0]]
+	x2 = coords[nodes[1]]
+
+	L, n, B = element_operator(x1, x2)
+
+	total_strain = (B @ element_displacements) / L
+	thermal_strain = alpha[element_index] * dT[element_index]
+	mechanical_strain = total_strain - thermal_strain
+
+	return total_strain, thermal_strain, mechanical_strain
 
 # DELETE THIS BEFORE SUBMISSION: THIS FUNCTION IS JUST FOR DEBUGGING
 def print_files():
@@ -144,29 +213,67 @@ def main():
 	element_stiffnesses = np.array(read_input_list("element stiffnesses.txt"), dtype=float)
 	loads = read_input_list("external nodal forces.txt")
 	bcs = read_input_list("displacement BCs.txt")
+
 	thermal_alpha_path = Path(__file__).parent / "thermal expansion coeff.txt"
 	temperature_change_path = Path(__file__).parent / "temperature change.txt"
+
 	thermal = thermal_alpha_path.exists() or temperature_change_path.exists()
+
 	if thermal:
 		if not (thermal_alpha_path.exists() and temperature_change_path.exists()):
 			raise ValueError("Both thermal input files are required")
-		alpha = np.asarray(read_input_list("thermal expansion coeff.txt"), dtype=float)
-		dT = np.asarray(read_input_list("temperature change.txt"), dtype=float)
+
+		alpha = np.asarray(
+			read_input_list("thermal expansion coeff.txt"),
+			dtype=float
+		)
+		dT = np.asarray(
+			read_input_list("temperature change.txt"),
+			dtype=float
+		)
+
+		if len(alpha) != len(connectivity) or len(dT) != len(connectivity):
+			raise ValueError(
+				"Thermal input files must contain one value per element"
+			)
+
 	else:
 		alpha = None
 		dT = None
 
-	global_stiffness = assemble_global_stiffness(coords, connectivity, element_stiffnesses)
-	d, reactions = solve_system(global_stiffness, loads, bcs, ndim)
-	internal_forces = recover_internal_forces(coords, connectivity, element_stiffnesses, d, ndim)
-	
+	global_stiffness, F = assemble_system(
+		coords,
+		connectivity,
+		element_stiffnesses,
+		loads,
+		alpha,
+		dT
+	)
+
+	d, reactions = solve_system(
+		global_stiffness,
+		F,
+		bcs,
+		ndim
+	)
+
+	internal_forces = recover_internal_forces(
+		coords,
+		connectivity,
+		element_stiffnesses,
+		d,
+		ndim,
+		alpha,
+		dT
+	)
+
 	d = d.reshape((num_nodes, ndim))
 	reactions = reactions.reshape((num_nodes, ndim))
 
 	write_output_list("nodal displacements.txt", d)
 	write_output_list("reaction forces.txt", reactions)
 	write_output_list("internal forces.txt", internal_forces)
-	
+
 	print_files()  # DELETE THIS BEFORE SUBMISSION
 
 
