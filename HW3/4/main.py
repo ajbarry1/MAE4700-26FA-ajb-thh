@@ -185,22 +185,48 @@ def recover_element_strains(
 	return total_strain, thermal_strain, mechanical_strain
 
 # DELETE THIS BEFORE SUBMISSION: THIS FUNCTION IS JUST FOR DEBUGGING
+# DELETE THIS BEFORE SUBMISSION: THIS FUNCTION IS JUST FOR DEBUGGING
 def print_files():
-	filenames = [
+	input_files = [
 		"nodal coordinates.txt",
 		"connectivity array.txt",
 		"element stiffnesses.txt",
 		"external nodal forces.txt",
-		"displacement BCs.txt",
+		"displacement BCs.txt"
+	]
+
+	thermal_files = [
+		"thermal expansion coeff.txt",
+		"temperature change.txt"
+	]
+
+	output_files = [
 		"nodal displacements.txt",
 		"reaction forces.txt",
 		"internal forces.txt"
 	]
 
-	for filename in filenames:
+	print("\nINPUTS:")
+
+	for filename in input_files:
 		file_path = Path(__file__).parent / filename
 		print(f"{filename}")
 		print(file_path.read_text().strip())
+
+	# print thermal inputs only if they exist
+	for filename in thermal_files:
+		file_path = Path(__file__).parent / filename
+		if file_path.exists():
+			print(f"{filename}")
+			print(file_path.read_text().strip())
+
+	print("\nOUTPUTS:")
+
+	for filename in output_files:
+		file_path = Path(__file__).parent / filename
+		print(f"{filename}")
+		print(file_path.read_text().strip())
+
 
 def main():
 	coords = np.array(read_input_list("nodal coordinates.txt"), dtype=float)

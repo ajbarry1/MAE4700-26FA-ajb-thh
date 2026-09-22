@@ -38,7 +38,7 @@ def element_dofs(nodes, ndim) -> np.ndarray:
 def element_operator(x1, x2):
 	L, n = element_geometry(x1, x2)
 	B = np.concatenate((-n, n))
-	return L, n, B
+	return L, n, B 
 
 def element_stiffness(x1: np.ndarray, x2: np.ndarray, k: float) -> np.ndarray:
 	L, n, B = element_operator(x1, x2)
