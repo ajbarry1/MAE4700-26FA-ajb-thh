@@ -184,9 +184,8 @@ def recover_element_strains(
 
 	return total_strain, thermal_strain, mechanical_strain
 
-# DELETE THIS BEFORE SUBMISSION: THIS FUNCTION IS JUST FOR DEBUGGING
-# DELETE THIS BEFORE SUBMISSION: THIS FUNCTION IS JUST FOR DEBUGGING
-def print_files():
+# THIS FUNCTION IS JUST FOR DEBUGGING
+"""def print_files():
 	input_files = [
 		"nodal coordinates.txt",
 		"connectivity array.txt",
@@ -226,7 +225,7 @@ def print_files():
 		file_path = Path(__file__).parent / filename
 		print(f"{filename}")
 		print(file_path.read_text().strip())
-
+"""
 
 def main():
 	coords = np.array(read_input_list("nodal coordinates.txt"), dtype=float)
@@ -300,7 +299,7 @@ def main():
 	write_output_list("reaction forces.txt", reactions)
 	write_output_list("internal forces.txt", internal_forces)
 
-	print_files()  # DELETE THIS BEFORE SUBMISSION
+	# print_files()  # DELETE THIS BEFORE SUBMISSION
 
 
 if __name__ == "__main__":
