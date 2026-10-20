@@ -45,7 +45,7 @@ def build_computational_mesh(x_end, end_connectivity, nnpe):
 
     return np.array(x_all, dtype=float), full_connectivity
 
-# helps build additional internal nodes for quadratic or cubic elements
+# returns node positions on the reference element [-1, 1]
 def reference_nodes(nnpe):
     """Return reference nodes on [-1, 1]."""
     if nnpe not in (2, 3, 4):
@@ -119,6 +119,53 @@ def evaluate_function(expr, x):
 
     return value
 
+# Section 21: Validate input files
+def validate_inputs(x_end, end_connectivity, nnpe, nq,
+                    p_expr, f_expr, point_sources, boundary_conditions):
+
+    # Check element order
+    if type(nnpe) is not int or nnpe not in (2, 3, 4):
+        raise ValueError("Nodes per element must be 2, 3, or 4.")
+
+    # Check quadrature points
+    if type(nq) is not int or not 1 <= nq <= 5:
+        raise ValueError("Quadrature points must be between 1 and 5.")
+
+    # Check connectivity and element lengths
+    for element in end_connectivity:
+        if len(element) != 2:
+            raise ValueError("Each element must have two endpoint indices.")
+
+        left_idx, right_idx = element
+
+        if (type(left_idx) is not int or type(right_idx) is not int
+                or not 0 <= left_idx < len(x_end)
+                or not 0 <= right_idx < len(x_end)):
+            raise ValueError("Invalid connectivity index.")
+
+        if x_end[right_idx] <= x_end[left_idx]:
+            raise ValueError("Element length must be positive.")
+
+    # Check point source locations
+    x_min = min(x_end)
+    x_max = max(x_end)
+
+    for xp, P in point_sources:
+        if not x_min <= xp <= x_max:
+            raise ValueError("Point source is outside the domain.")
+
+    # Check boundary conditions
+    if len(boundary_conditions) != 2:
+        raise ValueError("Exactly two boundary conditions are required.")
+
+    for bc in boundary_conditions:
+        if len(bc) != 2 or bc[0] not in ("essential", "natural"):
+            raise ValueError("Invalid boundary condition.")
+
+    # Check coefficient and source functions at representative points
+    for x in np.linspace(x_min, x_max, 5):
+        evaluate_function(p_expr, x)
+        evaluate_function(f_expr, x)
 
 # Section 10: Calculate element stiffness matrix and force vector
 def element_matrices(xe, nnpe, xi_q, w_q, p_expr, f_expr):
@@ -182,46 +229,133 @@ def add_point_sources(F, x_all, full_connectivity, nnpe, point_sources):
     return F
 
 
-# validations
-def test_shape_functions():
-    """Validate interpolation properties for all element orders."""
-    for nnpe in (2, 3, 4):
-        nodes = reference_nodes(nnpe)
+# Section 12: Assemble global stiffness matrix and force vector
+def assemble(x_all, full_connectivity, nnpe, xi_q, w_q, p_expr, f_expr):
+    """Assemble element matrices into the global FEM system."""
+    num_nodes = len(x_all)
 
-        # Kronecker-delta property
-        for j, xi in enumerate(nodes):
-            expected = np.zeros(nnpe)
-            expected[j] = 1.0
+    K = np.zeros((num_nodes, num_nodes))
+    F = np.zeros(num_nodes)
 
-            np.testing.assert_allclose(
-                shape_functions(xi, nnpe),
-                expected,
-                atol=1e-12
-            )
+    # Loop through all elements
+    for gdofs in full_connectivity:
+        xe = x_all[np.array(gdofs, dtype=int)]
 
-        # Partition of unity and derivative sum
-        for xi in np.linspace(-1.0, 1.0, 21):
-            N = shape_functions(xi, nnpe)
-            dN = shape_derivatives(xi, nnpe)
+        # Calculate this element's stiffness matrix and force vector
+        ke, fe = element_matrices(
+            xe, nnpe, xi_q, w_q, p_expr, f_expr
+        )
 
-            np.testing.assert_allclose(
-                np.sum(N), 1.0, atol=1e-12
-            )
+        # Add local contributions to global arrays
+        for a, A in enumerate(gdofs):
+            F[A] += fe[a]
 
-            np.testing.assert_allclose(
-                np.sum(dN), 0.0, atol=1e-12
-            )
+            for b, B in enumerate(gdofs):
+                K[A, B] += ke[a, b]
 
-            assert np.all(np.isfinite(N))
-            assert np.all(np.isfinite(dN))
+    return K, F
 
-        print(f"nnpe = {nnpe}: All tests passed!")
 
+# Section 13: Apply natural boundary conditions
+def apply_natural_bcs(F, x_end, p_expr, boundary_conditions):
+    """Add natural boundary condition contributions to the force vector."""
+    left_dof = int(np.argmin(x_end))
+    right_dof = int(np.argmax(x_end))
+
+    xL = x_end[left_dof]
+    xR = x_end[right_dof]
+
+    left_type, left_value = boundary_conditions[0]
+    right_type, right_value = boundary_conditions[1]
+
+    # Left boundary: negative contribution
+    if left_type == "natural":
+        F[left_dof] -= evaluate_function(p_expr, xL) * left_value
+
+    # Right boundary: positive contribution
+    if right_type == "natural":
+        F[right_dof] += evaluate_function(p_expr, xR) * right_value
+
+    return F
+
+
+
+# Section 14: Partition and solve the FEM system
+def solve_partitioned(K, F, essential_dofs, prescribed_values):
+    """Solve for free DOFs while enforcing essential boundary conditions."""
+    num_nodes = len(F)
+
+    essential = np.array(essential_dofs, dtype=int)
+    free = np.setdiff1d(np.arange(num_nodes), essential)
+
+    if len(essential) == 0:
+        raise ValueError("At least one essential boundary condition is required.")
+
+    # Initialize solution and assign prescribed values
+    d = np.zeros(num_nodes)
+    d[essential] = prescribed_values
+
+    # Extract partitions of the global stiffness matrix
+    Kff = K[np.ix_(free, free)]
+    Kfe = K[np.ix_(free, essential)]
+
+    # Solve for unknown nodal values
+    if len(free) > 0:
+        rhs = F[free] - Kfe @ d[essential]
+
+        try:
+            d[free] = np.linalg.solve(Kff, rhs)
+        except np.linalg.LinAlgError as exc:
+            raise ValueError("FEM system is singular or cannot be solved.") from exc
+
+    return d
+
+
+# Section 16: Recover solution derivatives at element endpoints
+def recover_end_derivatives(x_all, full_connectivity, nnpe, d):
+    """Calculate du/dx at the left and right ends of each element."""
+    element_derivatives = []
+
+    # Loop through all elements
+    for gdofs in full_connectivity:
+        indices = np.array(gdofs, dtype=int)
+
+        # Coordinates and solution values for this element
+        xe = x_all[indices]
+        de = d[indices]
+
+        derivatives = []
+
+        # Evaluate derivative at the left and right endpoints
+        for xi in (-1.0, 1.0):
+            dN_dxi = shape_derivatives(xi, nnpe)
+
+            J = dN_dxi @ xe
+
+            if J <= 0:
+                raise ValueError("Element Jacobian must be positive.")
+
+            B = dN_dxi / J
+
+            dudx = B @ de
+            derivatives.append(float(dudx))
+
+        element_derivatives.append(derivatives)
+
+    return element_derivatives
+
+
+# Section 17: Write FEM results to output files
+def write_outputs(nodal_solution, reactions, element_derivatives):
+    """Write the FEM results as Python lists in text files."""
+    Path("nodal solution.txt").write_text(repr(nodal_solution))
+    Path("reactions.txt").write_text(repr(reactions))
+    Path("element derivatives.txt").write_text(repr(element_derivatives))
 
 # MAIN function
 def main():
 
-    # Step 3: Read the eight input files
+    # Section 3: Read the eight input files
     x_end = read_literal("nodal coordinates.txt")
     end_connectivity = read_literal("connectivity array.txt")
     nnpe = read_literal("nodes per element.txt")
@@ -231,43 +365,84 @@ def main():
     point_sources = read_literal("point sources.txt")
     boundary_conditions = read_literal("boundary conditions.txt")
 
-    # Step 3 part 2: Validate input settings
-    if type(nnpe) is not int or nnpe not in (2, 3, 4):
-        raise ValueError("Invalid nodes per element.")
+    # Section 21: Validate input settings
+    validate_inputs(
+        x_end, end_connectivity, nnpe, nq,
+        p_expr, f_expr, point_sources, boundary_conditions
+    )
 
-    if type(nq) is not int or not 1 <= nq <= 5:
-        raise ValueError("Invalid quadrature point count.")
-
-    # Step 5: Build computational mesh
+    # Section 5: Build computational mesh
     x_all, full_connectivity = build_computational_mesh(
         x_end, end_connectivity, nnpe
     )
 
-    # Temporary debugging output
-    print("Computational coordinates:", x_all)
-    print("Full connectivity:", full_connectivity)
-
-    
     # Section 8: Gauss quadrature
     xi_q, w_q = gauss_rule(nq)
 
-    # Temporary debugging output
-    print("Gauss points:", xi_q)
-    print("Gauss weights:", w_q)
-
-    # Section 11: Test point source distribution
-    F_test = np.zeros(len(x_all))
-
-    # Apply a point source of magnitude 12 at x = 0.25
-    test_sources = [[0.25, 12.0]]
-
-    F_test = add_point_sources(
-        F_test, x_all, full_connectivity, nnpe, test_sources
+    # Assemble global stiffness matrix and distributed force vector
+    K, F = assemble(
+        x_all, full_connectivity, nnpe,
+        xi_q, w_q, p_expr, f_expr
     )
 
-    print("Point source force vector:")
-    print(F_test)
-    print("Total applied force:", np.sum(F_test))
+    # Add point sources
+    F = add_point_sources(
+        F, x_all, full_connectivity, nnpe, point_sources
+    )
+
+    # Apply natural boundary conditions
+    F = apply_natural_bcs(
+        F, x_end, p_expr, boundary_conditions
+    )
+
+    # Identify essential boundary conditions
+    left_dof = int(np.argmin(x_end))
+    right_dof = int(np.argmax(x_end))
+
+    essential_dofs = []
+    prescribed_values = []
+
+    for dof, bc in zip(
+        [left_dof, right_dof], boundary_conditions
+    ):
+        bc_type, bc_value = bc
+
+        if bc_type == "essential":
+            essential_dofs.append(dof)
+            prescribed_values.append(bc_value)
+
+    # Solve
+    d = solve_partitioned(
+        K, F, essential_dofs, prescribed_values
+    )
+
+    # Calculate reactions
+    R = K @ d - F
+
+    # Recover derivatives at element endpoints
+    element_derivatives = recover_end_derivatives(
+        x_all, full_connectivity, nnpe, d
+    )
+
+    # Prepare output arrays
+    nodal_solution = [float(value) for value in d[:len(x_end)]]
+    
+    # Prepare reaction outputs
+    left_type = boundary_conditions[0][0]
+    right_type = boundary_conditions[1][0]
+
+    reactions = [
+        float(R[left_dof]) if left_type == "essential" else 0.0,
+        float(R[right_dof]) if right_type == "essential" else 0.0
+    ]
+
+    # Write output files
+    write_outputs(nodal_solution, reactions, element_derivatives)
+
+    print("Nodal solution:", nodal_solution)
+    print("Reactions:", reactions)
+    print("Element derivatives:", element_derivatives)
+    print("Output files written successfully.")
 
 
 if __name__ == "__main__":
