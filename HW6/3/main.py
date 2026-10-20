@@ -49,7 +49,7 @@ def build_computational_mesh(x_end, end_connectivity, nnpe):
 def reference_nodes(nnpe):
     """Return reference nodes on [-1, 1]."""
     if nnpe not in (2, 3, 4):
-        raise ValueError("nnpe must be 2, 3, or 4.")
+        raise ValueError("nnpe must be 2, 3, or 4.") 
 
     return np.linspace(-1.0, 1.0, nnpe)
 
