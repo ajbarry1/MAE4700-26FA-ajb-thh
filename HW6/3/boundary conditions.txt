@@ -1,1 +1,1 @@
-[["essential", 0.0], ["natural", 1.0]]
+[["natural", 0.0], ["essential", 80.0]]
