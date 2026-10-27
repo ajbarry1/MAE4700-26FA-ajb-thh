@@ -364,38 +364,38 @@ def main():
     write_list("bending moment.txt", rows_M)
     write_list("shear force.txt", rows_V)
 
-    '''###########TEMPORARY##########'''
-    # Temporarily print inputs for homework documentation
-    print("\nINPUTS:")
-    for filename in [
-        "nodal coordinates.txt",
-        "connectivity array.txt",
-        "element flexural rigidities.txt",
-        "distributed loads.txt",
-        "applied loads.txt",
-        "essential BCs.txt"
-    ]:
-        print_file(filename)
+    # '''###########TEMPORARY##########'''
+    # # Temporarily print inputs for homework documentation
+    # print("\nINPUTS:")
+    # for filename in [
+    #     "nodal coordinates.txt",
+    #     "connectivity array.txt",
+    #     "element flexural rigidities.txt",
+    #     "distributed loads.txt",
+    #     "applied loads.txt",
+    #     "essential BCs.txt"
+    # ]:
+    #     print_file(filename)
     
-    print("\nOUTPUTS:")
-    for filename in [
-        "nodal displacements.txt",
-        "reaction forces.txt",
-        "displacement.txt",
-        "bending moment.txt",
-        "shear force.txt"
-    ]:
-        print_file(filename)
-    '''###########TEMPORARY##########'''
+    # print("\nOUTPUTS:")
+    # for filename in [
+    #     "nodal displacements.txt",
+    #     "reaction forces.txt",
+    #     "displacement.txt",
+    #     "bending moment.txt",
+    #     "shear force.txt"
+    # ]:
+    #     print_file(filename)
+    # '''###########TEMPORARY##########'''
 
-    print("Beam FEM solution complete.")
-    print("Five output files written successfully.")
+    # print("Beam FEM solution complete.")
+    # print("Five output files written successfully.")
 
 
-'''###########TEMPORARY##########'''
-def print_file(filename):
-    print(filename)
-    print(Path(filename).read_text().strip())
-'''###########TEMPORARY##########'''
+# '''###########TEMPORARY##########'''
+# def print_file(filename):
+#     print(filename)
+#     print(Path(filename).read_text().strip())
+# '''###########TEMPORARY##########'''
 if __name__ == "__main__":
     main()
