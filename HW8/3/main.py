@@ -414,8 +414,17 @@ def main():
 
 '''###########TEMPORARY##########'''
 def print_file(filename):
+    def round_values(value):
+        if isinstance(value, list):
+            return [round_values(item) for item in value]
+        if isinstance(value, float):
+            rounded = round(value, 6)
+            return 0.0 if rounded == 0 else rounded
+        return value
+
+    values = literal_eval(Path(filename).read_text().strip())
     print(filename)
-    print(Path(filename).read_text().strip())
+    print(round_values(values))
 '''###########TEMPORARY##########'''
 if __name__ == "__main__":
     main()
