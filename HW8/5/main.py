@@ -384,46 +384,46 @@ def main():
     write_list("reaction forces.txt", reaction_values)
     write_list("internal forces.txt", internal_forces)
 
-    # # Temporarily print inputs and outputs for homework documentation.
-    # print("\nINPUTS:")
+    # Temporarily print inputs and outputs for homework documentation.
+    print("\nINPUTS:")
 
-    # for filename in [
-    #     "nodal coordinates.txt",
-    #     "connectivity array.txt",
-    #     "element stiffnesses.txt",
-    #     "element flexural rigidities.txt",
-    #     "distributed loads.txt",
-    #     "external nodal forces.txt",
-    #     "displacement BCs.txt"
-    # ]:
-    #     print_file(filename)
+    for filename in [
+        "nodal coordinates.txt",
+        "connectivity array.txt",
+        "element stiffnesses.txt",
+        "element flexural rigidities.txt",
+        "distributed loads.txt",
+        "external nodal forces.txt",
+        "displacement BCs.txt"
+    ]:
+        print_file(filename)
 
-    # print("\nOUTPUTS:")
+    print("\nOUTPUTS:")
 
-    # for filename in [
-    #     "nodal displacements.txt",
-    #     "reaction forces.txt",
-    #     "internal forces.txt"
-    # ]:
-    #     print_file(filename)
+    for filename in [
+        "nodal displacements.txt",
+        "reaction forces.txt",
+        "internal forces.txt"
+    ]:
+        print_file(filename)
 
-    # print("Frame FEM solution complete.")
-    # print("Three output files written successfully.")
+    print("Frame FEM solution complete.")
+    print("Three output files written successfully.")
 
  
-# '''###########TEMPORARY##########'''
-# def print_file(filename):
-#     def round_values(value):
-#         if isinstance(value, list):
-#             return [round_values(item) for item in value]
-#         if isinstance(value, float):
-#             rounded = round(value, 6)
-#             return 0.0 if rounded == 0 else rounded
-#         return value
+'''###########TEMPORARY##########'''
+def print_file(filename):
+    def round_values(value):
+        if isinstance(value, list):
+            return [round_values(item) for item in value]
+        if isinstance(value, float):
+            rounded = round(value, 10)
+            return 0.0 if rounded == 0 else rounded
+        return value
 
-#     values = literal_eval(Path(filename).read_text().strip())
-#     print(filename)
-#     print(round_values(values))
-# '''###########TEMPORARY##########'''
+    values = literal_eval(Path(filename).read_text().strip())
+    print(filename)
+    print(round_values(values))
+'''###########TEMPORARY##########'''
 if __name__ == "__main__":
     main()
