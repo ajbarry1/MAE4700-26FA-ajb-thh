@@ -124,7 +124,7 @@ def main():
         "nodal phi.txt": phi.tolist(),
         "element stresses.txt": stresses.tolist(),
         "torsion results.txt": [float(torque)]
-    }
+    } 
 
     for name, values in outputs.items():
         (folder / name).write_text(
