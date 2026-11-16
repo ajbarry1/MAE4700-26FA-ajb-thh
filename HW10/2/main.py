@@ -210,6 +210,10 @@ def main():
     )
     plt.close(fig)
 
+    print("Mesh: rectangle, 20 x 80 Q4 elements")
+    print("Total torque:", float(torque), "N*m")
+    print("Maximum von Mises stress:", float(stresses[:, 2].max()), "Pa")
+
 
 if __name__ == "__main__":
     main()
