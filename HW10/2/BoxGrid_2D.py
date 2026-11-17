@@ -115,7 +115,7 @@ def write_torsion_input_files(
     """Write the standard Problem 2 inputs for a rectangular shaft.
 
     Every exterior node receives the required value ``phi = 0``. Interior
-    entries in ``essential_BCs.txt`` are written as ``None``.
+    entries in ``essential BCs.txt`` are written as ``None``.
     """
     output_path = Path(output_directory)
     output_path.mkdir(parents=True, exist_ok=True)
@@ -126,10 +126,10 @@ def write_torsion_input_files(
             prescribed_values[node] = 0.0
 
     files = {
-        "nodal_coordinates.txt": nodal_coordinates,
-        "connectivity_array.txt": connectivity_array,
-        "essential_BCs.txt": prescribed_values,
-        "problem_parameters.txt": [float(g_alpha)] * len(connectivity_array),
+        "nodal coordinates.txt": nodal_coordinates,
+        "connectivity array.txt": connectivity_array,
+        "essential BCs.txt": prescribed_values,
+        "problem parameters.txt": [float(g_alpha)] * len(connectivity_array),
     }
     for filename, values in files.items():
         (output_path / filename).write_text(repr(values) + "\n", encoding="utf-8")
