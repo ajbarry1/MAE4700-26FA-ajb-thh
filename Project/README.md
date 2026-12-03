@@ -100,21 +100,15 @@ tests after every later milestone.
 
 Plausible plots and visually convincing topologies do not establish correctness.
 
-## Current status
+## Current status — December 3, 2026
 
-The project is in planning.
+The Python MITC4 plate solver and SIMP optimizer have produced benchmark results and chassis designs at 30%, 40%, and 50% material targets. At the 30% target, the reanalyzed solid/void design weighed 56.1 g and had 8.2% lower weighted compliance than the 56.6 g X-plate baseline.
 
-The three-DOF plate formulation and primary reference are approved.
-Step 1 remains in progress because detailed conventions and model definitions
-are incomplete.
+- [Python source and run instructions](Claude%20Outputs/plate_topopt%20%281%29/plate_topopt/WALKTHROUGH.md)
+- [Saved benchmark results](Claude%20Outputs/plate_topopt%20%281%29/plate_topopt/results/verification_summary.txt) and [chassis comparison](Claude%20Outputs/plate_topopt%20%281%29/plate_topopt/results/chassis_summary.txt)
+- [Final report draft](MAE%204700%20Final%20Report.docx) and [presentation draft](MAE%204700%20Final%20Presentation.pptx), exported from [Google Drive](https://drive.google.com/drive/folders/1yIml5hU_XQVdn5qLNDmVPMx_Vj3_q_sI)
 
-No Python FEA or topology optimization implementation has begun.
-No numerical verification tests have been executed.
-
-Chassis dimensions, material properties, loads, and the dimensions and exact
-constrained DOFs of the central attachment region remain TBD.
-
-See `PROJECT_PLAN.md` for authoritative progress.
+Outstanding work includes documenting a reproducible test run, reconciling the milestone evidence, confirming the original chassis geometry, completing the ANSYS benchmark and chassis comparisons, and finishing the report and slides. The report currently ends at Section 2.8 and the slide deck has one empty title slide.
 
 ## Modeling limitations
 

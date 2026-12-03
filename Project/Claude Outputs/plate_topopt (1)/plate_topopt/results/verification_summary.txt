@@ -1,0 +1,76 @@
+======================================================================
+1. ELEMENT CHECKS
+======================================================================
+Shape functions sum to 1:            1.000000000000000
+Shape function derivatives sum to 0: 0.00e+00
+
+square element:
+  symmetry error |K - K^T| / |K|  = 5.0e-19
+  rigid mode 'lift': |K v| / (|K||v|) = 4.3e-17  (should be ~0)
+  rigid mode 'tilt about y': |K v| / (|K||v|) = 4.5e-19  (should be ~0)
+  rigid mode 'tilt about x': |K v| / (|K||v|) = 5.8e-19  (should be ~0)
+  5 smallest scaled eigenvalues: [-1.44e-17  7.58e-18  1.23e-16  1.33e-11  1.33e-11]
+  -> 3 zero-energy modes (expected 3)
+
+skewed element:
+  symmetry error |K - K^T| / |K|  = 4.6e-17
+  rigid mode 'lift': |K v| / (|K||v|) = 6.5e-17  (should be ~0)
+  rigid mode 'tilt about y': |K v| / (|K||v|) = 2.3e-19  (should be ~0)
+  rigid mode 'tilt about x': |K v| / (|K||v|) = 3.1e-19  (should be ~0)
+  5 smallest scaled eigenvalues: [-5.55e-17  1.16e-17  5.66e-17  7.82e-12  1.11e-11]
+  -> 3 zero-energy modes (expected 3)
+
+Doubling t:  K_b grows by 8.000 (expected 8)
+             K_s grows by 2.000 (expected 2)
+
+======================================================================
+2. BENCHMARK A: CANTILEVER STRIP (100 x 10 x 1 mm aluminum)
+======================================================================
+Beam theory tip deflection PL^3/3EI = 5.7143 mm  (P = 1.0 N)
+    mesh   w_tip [mm]   w/w_beam  sum R / P  C - u^T K u
+  10x1         5.6369     0.9865   1.000000      6.3e-12
+  20x2         5.6355     0.9862   1.000000      1.2e-10
+  40x4         5.6443     0.9878   1.000000      1.6e-10
+  80x8         5.6490     0.9886   1.000000      4.3e-11
+Plate result is about 1% stiffer than beam theory: the clamp stops the
+sideways (Poisson) contraction near the root, which beam theory ignores.
+
+======================================================================
+3. BENCHMARK B: SQUARE CANTILEVER PLATE (100 x 100 x 1 mm aluminum)
+   Clamp x = 0, uniform line load P = 1 N on edge x = 100 mm, other edges free
+======================================================================
+    mesh  avg tip w [mm]  corner w [mm]  center-edge w [mm]
+   4x4           0.51931        0.50930             0.52555
+   8x8           0.52724        0.51745             0.53264
+  16x16          0.52952        0.51978             0.53471
+  32x32          0.53018        0.52046             0.53532
+  64x64          0.53039        0.52068             0.53551
+Use these numbers for the ANSYS comparison (same plate, same load).
+
+======================================================================
+4. BENCHMARK C: CLAMPED SQUARE PLATE, UNIFORM PRESSURE
+   Kirchhoff (thin plate) reference: w_center = 0.00126 q L^4 / D  [Timoshenko]
+======================================================================
+
+4a. Mesh convergence, t/L = 0.01
+    mesh  w D / (q L^4)  error vs 0.00126
+   4x4         0.001214            -3.61%
+   8x8         0.001253            -0.52%
+  16x16        0.001264             0.34%
+  32x32        0.001267             0.56%
+  64x64        0.001268             0.61%
+The table value 0.00126 is rounded (the series solution is about 0.001265).
+The converged result is slightly higher because Mindlin theory includes a
+small amount of shear deflection that thin-plate (Kirchhoff) theory ignores.
+
+4b. Shear locking study, 16 x 16 mesh (ratio = w / w_Kirchhoff)
+     t/L      MITC4   plain Q4 (locks)
+     0.1     1.1992             1.1190
+    0.05     1.0524             0.7989
+    0.02     1.0096             0.3320
+    0.01     1.0034             0.1092
+   0.005     1.0019             0.0297
+   0.001     1.0014             0.0012
+  0.0001     1.0014             0.0000
+MITC4 stays near 1 as the plate gets thin. The plain element's deflection
+collapses toward 0: that is shear locking.

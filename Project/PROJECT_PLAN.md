@@ -29,10 +29,11 @@ flat-shell extension is optional future work and is not required by this plan.
 Approval of the element choice does not mean that the complete model,
 implementation, or any verification test has been accepted.
 
-Step 1 is IN PROGRESS because the formulation and primary reference have been
-approved. Steps 2–31 are NOT STARTED.
+### Implementation and evidence as of December 3, 2026
 
-No numerical implementation or executed verification evidence exists.
+The [Python implementation](Claude%20Outputs/plate_topopt%20%281%29/plate_topopt/WALKTHROUGH.md) covers local element stiffness, global FEA, stress recovery, density filtering, sensitivities, Optimality Criteria updates, and chassis runs for two load cases. The archive includes three optimized density grids and comparisons with an X-plate and a full solid plate.
+
+The per-step status labels below record the original milestone review. Formal acceptance and regression history still require reconciliation against [the verification evidence](VERIFICATION.md). Remaining external comparisons include the ANSYS square cantilever, reanalysis of reconstructed chassis geometry, and independent ANSYS topology optimization. The original chassis geometry must also be confirmed.
 
 ## 3. Development and regression rules
 
@@ -135,7 +136,7 @@ Require an explained convergent trend and investigate oscillation or stagnation.
 - **Acceptance:** No unresolved convention needed by Steps 3–8. Unknown chassis
   dimensions, material values, loads, and center-support details remain
   explicitly TBD with documented later dependencies.
-- **Status:** IN PROGRESS — element choice and primary reference approved.
+- **Original review status:** IN PROGRESS — element choice and primary reference approved.
 
 ### Step 2 — Initialize the repository
 
@@ -147,7 +148,7 @@ Require an explained convergent trend and investigate oscillation or stagnation.
   environment.
 - **Acceptance:** Reproducible setup and a passing infrastructure smoke test;
   no numerical capability claimed.
-- **Status:** NOT STARTED.
+- **Original review status:** NOT STARTED.
 
 ### Step 3 — Implement the structured surface mesh generator
 
@@ -158,7 +159,7 @@ Require an explained convergent trend and investigate oscillation or stagnation.
 - **Verification:** MESH-01–03.
 - **Acceptance:** Exact counts/connectivity; correct coordinates, boundaries,
   shared edges, and orientation; invalid inputs rejected.
-- **Status:** NOT STARTED.
+- **Original review status:** NOT STARTED.
 
 ### Step 4 — Implement Q4 shape functions
 
@@ -168,7 +169,7 @@ Require an explained convergent trend and investigate oscillation or stagnation.
 - **Verification:** SHAPE-01–02.
 - **Acceptance:** Nodal interpolation, partition of unity, derivative sums,
   and affine-field reproduction meet justified algebraic error bounds.
-- **Status:** NOT STARTED.
+- **Original review status:** NOT STARTED.
 
 ### Step 5 — Implement mappings and numerical integration
 
@@ -179,7 +180,7 @@ Require an explained convergent trend and investigate oscillation or stagnation.
 - **Verification:** MAP-01–03 and QUAD-01.
 - **Acceptance:** Independent affine mappings and polynomial integrals agree;
   invalid mappings are rejected under the documented geometric criterion.
-- **Status:** NOT STARTED.
+- **Original review status:** NOT STARTED.
 
 ### Step 6 — Implement plate constitutive matrices
 
@@ -189,7 +190,7 @@ Require an explained convergent trend and investigate oscillation or stagnation.
 - **Verification:** MAT-01–03.
 - **Acceptance:** Correct entries, symmetry, positive definiteness, units,
   and separate E, t^3, and t scaling.
-- **Status:** NOT STARTED.
+- **Original review status:** NOT STARTED.
 
 ### Step 7 — Implement element stiffness
 
@@ -202,7 +203,7 @@ Require an explained convergent trend and investigate oscillation or stagnation.
   calculated regular and skew-element cases.
 - **Acceptance:** Traceable derivation, correct dimensions, and successful
   implementation checks; no undocumented stabilization or mixed conventions.
-- **Status:** NOT STARTED.
+- **Original review status:** NOT STARTED.
 
 ### Step 8 — Verify the single element and local operators
 
@@ -216,7 +217,7 @@ Require an explained convergent trend and investigate oscillation or stagnation.
   separate bending/shear scaling.
 - **Scope limit:** No assembled patches, BC application, global solves,
   locking benchmarks, or solution-convergence studies are required here.
-- **Status:** NOT STARTED.
+- **Original review status:** NOT STARTED.
 
 ## 7. Phase 2 — Complete finite element solver
 
@@ -228,7 +229,7 @@ Require an explained convergent trend and investigate oscillation or stagnation.
 - **Verification:** ASM-01.
 - **Acceptance:** Small systems agree with independent dense assembly,
   including shared-node accumulation and global symmetry.
-- **Status:** NOT STARTED.
+- **Original review status:** NOT STARTED.
 
 ### Step 10 — Implement loads and boundary conditions
 
@@ -240,7 +241,7 @@ Require an explained convergent trend and investigate oscillation or stagnation.
 - **Acceptance:** Correct total force and moment, valid constraint sets, and
   correct reduced-system construction, including a nonzero-prescription
   algebraic test if that capability is implemented.
-- **Status:** NOT STARTED.
+- **Original review status:** NOT STARTED.
 
 ### Step 11 — Implement the displacement solver
 
@@ -251,7 +252,7 @@ Require an explained convergent trend and investigate oscillation or stagnation.
 - **Acceptance:** Prescribed values satisfied; scaled free residual and
   equilibrium meet justified bounds; singular systems are diagnosed.
 - **Next checks enabled:** Connected patches and both early cantilever cases.
-- **Status:** NOT STARTED.
+- **Original review status:** NOT STARTED.
 
 ### Step 12 — Implement result recovery
 
@@ -264,7 +265,7 @@ Require an explained convergent trend and investigate oscillation or stagnation.
 - **Acceptance:** Independent known-field results agree; bending stress
   integration reproduces resultants; shear resultants are not misrepresented
   as exact through-thickness shear stresses.
-- **Status:** NOT STARTED.
+- **Original review status:** NOT STARTED.
 
 ### Step 13 — Implement FEA visualization
 
@@ -275,7 +276,7 @@ Require an explained convergent trend and investigate oscillation or stagnation.
 - **Verification:** VIS-01.
 - **Acceptance:** Plotted data match numerical arrays; smoothing and
   extrapolation are disclosed; visualization does not modify analysis data.
-- **Status:** NOT STARTED.
+- **Original review status:** NOT STARTED.
 
 ### Step 14 — Verify assembled plate behavior and convergence
 
@@ -289,7 +290,7 @@ Require an explained convergent trend and investigate oscillation or stagnation.
   beam-strip agreement; convergent square-plate response; established plate
   benchmark accuracy within its error budget; no locking trend within the
   tested range; consistent independent ANSYS comparison.
-- **Status:** NOT STARTED.
+- **Original review status:** NOT STARTED.
 
 ## 8. Phase 3 — SIMP topology optimization
 
@@ -301,7 +302,7 @@ Require an explained convergent trend and investigate oscillation or stagnation.
 - **Verification:** SIMP-01.
 - **Acceptance:** Correct endpoints, derivatives, positivity, and monotonicity;
   one documented factor scales both bending and shear stiffness.
-- **Status:** NOT STARTED.
+- **Original review status:** NOT STARTED.
 
 ### Step 16 — Implement compliance calculation
 
@@ -311,7 +312,7 @@ Require an explained convergent trend and investigate oscillation or stagnation.
 - **Verification:** COMP-01 and ENERGY-01.
 - **Acceptance:** C = F^T u = 2U for linear, force-controlled cases with zero
   prescribed displacement, within residual/roundoff bounds.
-- **Status:** NOT STARTED.
+- **Original review status:** NOT STARTED.
 
 ### Step 17 — Implement compliance sensitivities
 
@@ -322,7 +323,7 @@ Require an explained convergent trend and investigate oscillation or stagnation.
 - **Verification:** SENS-01.
 - **Acceptance:** Directional and selected component derivatives agree with
   independent finite differences over a justified step-size range.
-- **Status:** NOT STARTED.
+- **Original review status:** NOT STARTED.
 
 ### Step 18 — Implement density filtering
 
@@ -333,7 +334,7 @@ Require an explained convergent trend and investigate oscillation or stagnation.
 - **Verification:** FILT-01–02 and VOL-01.
 - **Acceptance:** Constant preservation, valid weights, and correct derivatives
   of both filtered compliance and physical material area/volume.
-- **Status:** NOT STARTED.
+- **Original review status:** NOT STARTED.
 
 ### Step 19 — Implement the Optimality Criteria update
 
@@ -345,7 +346,7 @@ Require an explained convergent trend and investigate oscillation or stagnation.
 - **Acceptance:** Bounds and move limits hold; feasible updates meet the
   declared volume criterion; infeasible requests or move-restricted targets
   are identified; independent synthetic optima are reproduced.
-- **Status:** NOT STARTED.
+- **Original review status:** NOT STARTED.
 
 ### Step 20 — Integrate the optimization loop
 
@@ -355,7 +356,7 @@ Require an explained convergent trend and investigate oscillation or stagnation.
 - **Verification:** OPT-01.
 - **Acceptance:** Consistent objective/volume bookkeeping, feasible updates,
   solver diagnostics, reproducible histories, and satisfied stopping rules.
-- **Status:** NOT STARTED.
+- **Original review status:** NOT STARTED.
 
 ### Step 21 — Verify plate topology optimization
 
@@ -366,7 +367,7 @@ Require an explained convergent trend and investigate oscillation or stagnation.
 - **Acceptance:** Reproducible feasible solutions and explained convergence;
   comparison accounts for element, filter, load, and stopping-rule differences.
   Plane-stress benchmarks do not establish plate-bending correctness.
-- **Status:** NOT STARTED.
+- **Original review status:** NOT STARTED.
 
 ## 9. Phase 4 — Drone chassis optimization
 
@@ -379,7 +380,7 @@ Require an explained convergent trend and investigate oscillation or stagnation.
 - **Acceptance:** Masks remain exact; filtering cannot overwrite them;
   physical volume and its derivative match the documented policy;
   infeasible budgets are detected.
-- **Status:** NOT STARTED.
+- **Original review status:** NOT STARTED.
 
 ### Step 23 — Implement multiple load cases
 
@@ -389,7 +390,7 @@ Require an explained convergent trend and investigate oscillation or stagnation.
 - **Verification:** MULTI-01.
 - **Acceptance:** Separate-case sums and finite differences agree; the one-case
   limit reproduces the original result.
-- **Status:** NOT STARTED.
+- **Original review status:** NOT STARTED.
 
 ### Step 24 — Define chassis geometry
 
@@ -399,7 +400,7 @@ Require an explained convergent trend and investigate oscillation or stagnation.
 - **Verification:** CHAS-01.
 - **Acceptance:** Every dimension and feature traces to approved input;
   mesh area and feature representation are audited.
-- **Status:** NOT STARTED.
+- **Original review status:** NOT STARTED.
 
 ### Step 25 — Define chassis loads and constraints
 
@@ -411,7 +412,7 @@ Require an explained convergent trend and investigate oscillation or stagnation.
 - **Acceptance:** Correct resultant forces/moments and adequate constraint of
   rigid motions; no unresolved center-support dimensions or constrained DOFs
   remain for the cases being analyzed.
-- **Status:** NOT STARTED.
+- **Original review status:** NOT STARTED.
 
 ### Step 26 — Run chassis optimizations
 
@@ -423,7 +424,7 @@ Require an explained convergent trend and investigate oscillation or stagnation.
 - **Acceptance:** Reproducible feasible runs with satisfied convergence
   criteria; singular or unverified peak stresses are not used as strength
   evidence.
-- **Status:** NOT STARTED.
+- **Original review status:** NOT STARTED.
 
 ## 10. Phase 5 — Validation, comparison, and presentation
 
@@ -435,7 +436,7 @@ Require an explained convergent trend and investigate oscillation or stagnation.
 - **Verification:** GEOM-01.
 - **Acceptance:** Connected members, retained attachment features, documented
   area/mass changes, and reanalysis of the reconstructed design.
-- **Status:** NOT STARTED.
+- **Original review status:** NOT STARTED.
 
 ### Step 28 — Perform ANSYS structural comparison
 
@@ -447,7 +448,7 @@ Require an explained convergent trend and investigate oscillation or stagnation.
   constraints, and discretization are reconciled or explicitly quantified.
   Equivalent-isotropic solver verification is separated from later
   orthotropic design evaluation.
-- **Status:** NOT STARTED.
+- **Original review status:** NOT STARTED.
 
 ### Step 29 — Compare ANSYS topology optimization
 
@@ -457,7 +458,7 @@ Require an explained convergent trend and investigate oscillation or stagnation.
 - **Verification:** ANSYS-03.
 - **Acceptance:** Reference domain, passive masks, objectives, load cases, and
   material budgets are comparable; algorithm differences are disclosed.
-- **Status:** NOT STARTED.
+- **Original review status:** NOT STARTED.
 
 ### Step 30 — Perform parameter and convergence studies
 
@@ -468,7 +469,7 @@ Require an explained convergent trend and investigate oscillation or stagnation.
 - **Verification:** STUDY-01.
 - **Acceptance:** Physical and numerical parameter effects are distinguished;
   trends and unresolved convergence issues are supported by recorded data.
-- **Status:** NOT STARTED.
+- **Original review status:** NOT STARTED.
 
 ### Step 31 — Prepare final report and presentation
 
@@ -479,7 +480,7 @@ Require an explained convergent trend and investigate oscillation or stagnation.
 - **Verification:** DOC-01.
 - **Acceptance:** Claims trace to equations or evidence; limitations remain
   visible; both students can explain the major algorithms and decisions.
-- **Status:** NOT STARTED.
+- **Original review status:** NOT STARTED.
 
 ## 11. Required early bending problems
 

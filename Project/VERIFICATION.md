@@ -27,7 +27,17 @@ Test statuses:
 - **FAILED:** Results do not meet the criterion.
 - **BLOCKED:** A documented prerequisite prevents execution.
 
-All tests below initially have status PLANNED. Actual-result fields are blank.
+### Saved execution evidence as of December 3, 2026
+
+| Check | Recorded result |
+| --- | --- |
+| Local element | Three rigid modes on square and skewed elements. Doubling thickness multiplied bending stiffness by eight and shear stiffness by two. |
+| Cantilever strip | 5.6490 mm tip displacement on the 80 × 8 mesh versus 5.7143 mm from beam theory. |
+| Square cantilever | 0.53039 mm edge-average tip displacement on the 64 × 64 mesh. Independent ANSYS comparison remains open. |
+| Clamped square plate | Normalized center deflection of 0.001268 on the 64 × 64 mesh at t/L = 0.01. The saved thickness sweep also compares MITC4 with plain Q4 shear. |
+| Sensitivities | Maximum reported relative difference of 0.0092% for six sampled elements. |
+
+Sources are the [benchmark run summary](Claude%20Outputs/plate_topopt%20%281%29/plate_topopt/results/verification_summary.txt) and [chassis run summary](Claude%20Outputs/plate_topopt%20%281%29/plate_topopt/results/chassis_summary.txt). The six automated tests are present in [test_solver.py](Claude%20Outputs/plate_topopt%20%281%29/plate_topopt/test_solver.py). A pytest execution log, environment record, and formal milestone acceptance are still outstanding. The detailed matrices below retain the original planned checks and acceptance criteria.
 
 A prior pass is evidence for the tested code state, not proof about every
 later version.

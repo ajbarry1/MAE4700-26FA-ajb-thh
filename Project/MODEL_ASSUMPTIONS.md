@@ -1,5 +1,11 @@
 # Model Assumptions and Decisions
 
+## Inputs used for the saved chassis runs
+
+The [run configuration](Claude%20Outputs/plate_topopt%20%281%29/plate_topopt/chassis_setup.py) uses a 200 × 200 × 3 mm plate with 80 × 80 elements, 30 mm square corner motor pads, and a 50 mm square center attachment with all three nodal DOFs clamped. The equivalent-isotropic material uses E = 60 GPa and ν = 0.3. Mass estimates assume 1600 kg/m³. The two motor thrust vectors are (10, 10, 10, 10) N and (10, 5, 5, 5) N, each weighted 0.5.
+
+These are the inputs for reproducing the saved results. The decision register below retains the original approval status. Traceability to the physical chassis and formal approval of those values remain open.
+
 ## 1. Purpose and decision labels
 
 This document defines the physical model, mathematical scope, conventions,
