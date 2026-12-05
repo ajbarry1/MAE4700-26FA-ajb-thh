@@ -1,17 +1,17 @@
 # Plate topology optimization code: plain-English walkthrough
 
 This folder is the complete Python solver for the MAE 4700 drone chassis project.
-Every file matches a section of the report, so reading the code alongside the
-report is the best way to learn it.
+Start with the [project overview](../../../README.md) and the [results index](results/README.md) to identify the configuration behind each figure.
 
 ## How to run it
 
 ```
 pip install numpy scipy matplotlib pytest
 python verify.py          # verification benchmarks  -> results/verification_summary.txt + plots (about 10 s)
-python run_chassis.py     # chassis optimization      -> results/chassis_summary.txt + plots (about 3 min)
-python make_evolution.py  # solid plate -> final layout snapshots and GIF (about 45 s)
-python -m pytest -q       # 6 automatic checks, should print "6 passed"
+python make_evolution.py  # current 15 mm fixture and symmetric frame -> results/symmetric_frame/
+python run_chassis.py     # supplementary 10 mm fixture study -> results/chassis_summary.txt
+python compare_supports.py # earlier fixture comparison from saved density fields
+python -m pytest -q       # eight automated checks
 ```
 
 All values are in SI units inside the code (m, N, Pa). Plots show mm and MPa.
@@ -53,7 +53,7 @@ Runs every check and makes the verification plots. See results below.
 ### `topopt.py` (report 2.7) — the optimizer
 Follows the 88-line code of Andreassen et al. [5], with the plate element instead of plane stress.
 - `SquareChassis`: the simplified chassis. Builds the mesh, marks the motor pads and
-  center square as fixed solid, clamps the center nodes, and builds the two load cases
+  100 × 35 mm center rectangle as fixed solid, clamps the nodes in the separate 10 × 10 mm central fixture, and builds the two load cases
   (each motor's thrust spread evenly over its pad).
 - `density_filter`: the averaging weights H_ei = max(0, r_min - distance).
 - `compliance_and_sensitivity`: one full pass of the loop:
@@ -71,15 +71,14 @@ The chassis values (size, thickness, material, pads, center, thrusts) used by ev
 ### `make_evolution.py` (presentation visual)
 Starts from a completely solid plate and lowers the material target 2% per iteration
 until it reaches 30%, then keeps optimizing until converged. Saves six snapshots
-(`evolution_snapshots.png`) and an animation (`evolution.gif`). The final design matches
-the normal run (compliance within 0.05%), so it is the same answer, just shown being carved out.
+(`evolution_snapshots.png`) and an animation (`evolution.gif`). The final density field for this solid-start run is saved separately from the fixed-budget runs.
 
 ### `run_chassis.py` (report 3 and 4, results)
 Uses the values in `chassis_setup.py`, runs 30%, 40%, 50% material,
 compares against the X-plate and the full plate, and makes all the chassis plots.
 
 ### `test_solver.py`
-Six quick pass/fail checks (rigid modes, t^3 and t scaling, strip vs beam theory,
+Seven quick pass/fail checks (rigid modes, t^3 and t scaling, strip vs beam theory,
 no locking, reactions balance, sensitivities). Run after any change.
 
 ---
@@ -96,7 +95,7 @@ no locking, reactions balance, sensitivities). Run after any change.
 | Reactions / applied load | 1.000000 | 1 |
 | Clamped plate, t/L = 0.01, 64 x 64 | 0.001268 | 0.00126 (series value 0.001265) |
 | Locking study, t/L = 0.0001 | MITC4 1.001, plain 0.000 | MITC4 near 1 |
-| Sensitivity vs finite difference | max error 0.009% | small |
+| Sensitivity vs finite difference | max error 0.015% | small |
 
 Plots:
 - `C_shear_locking_study.png`: **the best plot for the presentation**. MITC4 stays at the
@@ -104,7 +103,9 @@ Plots:
 - `C_clamped_plate_convergence.png`: the answer settles as the mesh is refined.
 - `B_square_cantilever_deflection.png`: the square cantilever plate for the ANSYS comparison.
 
-### Chassis (`results/chassis_summary.txt`)
+### Archived chassis example (previous 50 mm square center)
+
+The examples below describe the original geometry. For the current 100 × 35 mm electronics region with a 10 × 10 mm fixture, use [the regenerated chassis summary](results/chassis_summary.txt), [iteration snapshots](results/evolution_snapshots.png), and [animation](results/evolution.gif).
 Setup: 200 x 200 x 3 mm plate, E = 60 GPa, nu = 0.3, 30 mm motor pads, 50 mm clamped
 center, 80 x 80 mesh. Case 1: all motors 10 N. Case 2: one motor 10 N, three at 5 N.
 

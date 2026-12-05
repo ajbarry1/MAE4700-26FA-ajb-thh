@@ -1,0 +1,40 @@
+======================================================================
+SQUARE CHASSIS SETUP
+======================================================================
+Plate 200 x 200 mm, t = 3.0 mm, E = 60 GPa, nu = 0.3
+Mesh 80 x 80 MITC4 elements (element size 2.50 mm), 19683 DOFs
+Motor pads 30 mm squares at the corners; center 100 x 35 mm rectangle clamped
+Fixed solid regions = 17.8% of the plate
+Load case 1 thrusts [N]: (10, 10, 10, 10); case 2: (10, 5, 5, 5); weights (0.5, 0.5)
+Total load: case 1 = 40.00 N, case 2 = 25.00 N
+
+SENSITIVITY CHECK (analytical vs central finite difference, 16 x 16 mesh)
+ element     analytical    finite diff  rel. error
+     200  -4.969023e-03  -4.969018e-03     9.3e-07
+     175  -6.563377e-03  -6.563064e-03     4.8e-05
+     183  -5.817451e-03  -5.817265e-03     3.2e-05
+      58  -5.619518e-03  -5.620353e-03     1.5e-04
+      78  -4.350651e-03  -4.350581e-03     1.6e-05
+     158  -8.230548e-03  -8.230486e-03     7.5e-06
+
+OPTIMIZING: volume fraction 0.3
+  converged (max change < 0.01) after 146 iterations, final C = 2.2113e-02 N*m, volume = 0.3000, gray elements (0.1 < rho < 0.9) = 14.2%
+
+OPTIMIZING: volume fraction 0.4
+  converged (max change < 0.01) after 199 iterations, final C = 1.1041e-02 N*m, volume = 0.4000, gray elements (0.1 < rho < 0.9) = 14.2%
+
+OPTIMIZING: volume fraction 0.5
+  converged (max change < 0.01) after 332 iterations, final C = 8.0290e-03 N*m, volume = 0.5000, gray elements (0.1 < rho < 0.9) = 19.2%
+
+======================================================================
+COMPARISON (designs thresholded to solid/empty, case weights (0.5, 0.5))
+Mass assumes carbon fiber density 1600 kg/m^3
+======================================================================
+design                                     material  mass [g]    C [N*m]   max pad w [mm] c1/c2   peak vM [MPa] c1/c2
+Optimized (Python)                            29.0%      55.8 1.6991e-02      0.625 / 0.530         22.4 / 19.6    
+X-plate baseline (arm width 14.1 mm)          30.2%      58.0 3.3048e-02      1.150 / 1.150         36.7 / 36.7    
+Full solid plate                             100.0%     192.0 3.4244e-03      0.119 / 0.120          5.6 / 5.7     
+
+At the same mass, the optimized layout is 1.95x stiffer than the X-plate (compliance ratio).
+Max pad deflection / thickness (optimized, case 1) = 0.21 (should be well below 1 for small-deflection theory)
+Peak stresses exclude elements within 2 elements of the clamped center (support singularity).

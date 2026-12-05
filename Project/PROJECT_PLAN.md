@@ -31,9 +31,13 @@ implementation, or any verification test has been accepted.
 
 ### Implementation and evidence as of December 3, 2026
 
+For the current December 5 symmetric design and its five load cases, see the [project overview](README.md). The following entry records the earlier two-load-case study.
+
 The [Python implementation](Claude%20Outputs/plate_topopt%20%281%29/plate_topopt/WALKTHROUGH.md) covers local element stiffness, global FEA, stress recovery, density filtering, sensitivities, Optimality Criteria updates, and chassis runs for two load cases. The archive includes three optimized density grids and comparisons with an X-plate and a full solid plate.
 
-The per-step status labels below record the original milestone review. Formal acceptance and regression history still require reconciliation against [the verification evidence](VERIFICATION.md). Remaining external comparisons include the ANSYS square cantilever, reanalysis of reconstructed chassis geometry, and independent ANSYS topology optimization. The original chassis geometry must also be confirmed.
+The current primary study starts from the solid square plate and follows its optimization into a four-arm frame while preserving the central electronics region and corner motor pads. Compare the final frame with that starting plate under the same loads and supports. Use the iteration images and animation from the solid-start run. The straight-arm X-plate is a supplementary test geometry.
+
+The gates and per-step labels below preserve the original milestone plan. For the current deliverables, ANSYS is an optional extension after the Python analysis, report, and presentation. Track Python verification against [the verification evidence](VERIFICATION.md).
 
 ## 3. Development and regression rules
 

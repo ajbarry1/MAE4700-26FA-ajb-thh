@@ -21,6 +21,43 @@ def test_shape_functions_partition_of_unity():
     assert abs(N.sum() - 1) < 1e-14 and np.abs(dN.sum(axis=1)).max() < 1e-14
 
 
+def test_electronics_remain_solid_outside_the_clamp():
+    from chassis_setup import SETUP
+    from topopt import SquareChassis
+
+    ch = SquareChassis(**SETUP)
+    electronics = np.unique(ch.conn[ch.center_elems])
+    offset = np.abs(ch.coords - ch.L / 2)
+    fixture_nodes = np.flatnonzero((offset <= 0.005 + 1e-12).all(axis=1))
+    expected = (3 * fixture_nodes[:, None] + np.arange(3)).ravel()
+    np.testing.assert_array_equal(np.sort(ch.fixed), expected)
+    assert fixture_nodes.size == 25 and electronics.size == 615
+    assert ch.center_elems.size == 560 and np.all(ch.passive[ch.center_elems])
+    assert np.isin(fixture_nodes, electronics).all()
+    np.testing.assert_allclose([f[::3].sum() for f in ch.F], [40, 25])
+
+
+def test_symmetric_fixture_and_motor_cases():
+    from chassis_setup import SYMMETRIC_SETUP
+    from topopt import SquareChassis, mirror_average
+
+    ch = SquareChassis(**SYMMETRIC_SETUP)
+    fixed_xy = ch.coords[np.unique(ch.fixed // 3)] * 1000
+    assert len(fixed_xy) == 49
+    np.testing.assert_allclose(fixed_xy.min(axis=0), [92.5, 92.5])
+    np.testing.assert_allclose(fixed_xy.max(axis=0), [107.5, 107.5])
+    np.testing.assert_allclose(fixed_xy.mean(axis=0), [100, 100])
+    np.testing.assert_allclose(ch.weights, [0.5] + [0.125] * 4)
+    for forces, thrusts in zip(ch.F, ch.thrusts):
+        actual = [forces[3 * np.unique(ch.conn[p])].sum() for p in ch.pad_elems]
+        np.testing.assert_allclose(actual, thrusts)
+    values = np.arange(25.0).reshape(5, 5) ** 2
+    averaged = mirror_average(values, 5).reshape(5, 5)
+    np.testing.assert_array_equal(averaged, averaged[:, ::-1])
+    np.testing.assert_array_equal(averaged, averaged[::-1, :])
+    np.testing.assert_allclose(averaged.sum(), values.sum())
+
+
 def test_element_symmetric_with_three_rigid_modes():
     K, _, _ = element_stiffness(XY, E, NU, 0.001)
     assert np.abs(K - K.T).max() < 1e-12 * np.abs(K).max()

@@ -24,16 +24,18 @@ from fea import element_dofs, assemble_uniform
 
 
 class SquareChassis:
-    """Square plate: motor pads at the corners, clamped square in the center.
+    """Square plate: motor pads at the corners, protected electronics rectangle and centered fixture.
 
     All lengths in meters, forces in newtons, moduli in pascals.
     """
 
-    def __init__(self, L=0.200, t=0.002, n=80, pad=0.030, center=0.050,
+    def __init__(self, L=0.200, t=0.002, n=80, pad=0.030, center=(0.100, 0.035),
                  E=60e9, nu=0.3, thrusts=((10, 10, 10, 10), (10, 5, 5, 5)),
-                 weights=(0.5, 0.5)):
+                 weights=(0.5, 0.5), support=None):
         self.L, self.t, self.n, self.E, self.nu = L, t, n, E, nu
-        self.pad, self.center = pad, center
+        self.pad = pad
+        # A scalar center retains the original square-region interface.
+        self.center_width, self.center_height = np.broadcast_to(center, (2,))
         self.coords, self.conn = rect_mesh(L, L, n, n)
         self.ne = self.conn.shape[0]
         self.ndof = 3 * self.coords.shape[0]
@@ -47,24 +49,30 @@ class SquareChassis:
         xy0 = self.coords[self.conn[0]]
         self.Ke0, _, _ = element_stiffness(xy0, E, nu, t)
 
-        # passive solid regions: four corner motor pads and the center square
+        # passive solid regions: four corner motor pads and the center rectangle
         x, y = xc[:, 0], xc[:, 1]
         self.pad_elems = []
         for cx, cy in [(0, 0), (L, 0), (L, L), (0, L)]:          # motors 1..4
             in_pad = (np.abs(x - cx) < pad) & (np.abs(y - cy) < pad)
             self.pad_elems.append(np.where(in_pad)[0])
-        in_center = (np.abs(x - L / 2) < center / 2) & (np.abs(y - L / 2) < center / 2)
+        in_center = (np.abs(x - L / 2) < self.center_width / 2) & (np.abs(y - L / 2) < self.center_height / 2)
         self.center_elems = np.where(in_center)[0]
         self.passive = np.zeros(self.ne, dtype=bool)
         for pe in self.pad_elems:
             self.passive[pe] = True
         self.passive[self.center_elems] = True
 
-        # supports: every node of the center square is clamped (w = tx = ty = 0)
+        # Omitting support reproduces the historical full-rectangle clamp.
+        footprint = center if support is None else support
+        self.support_size = np.broadcast_to(footprint, (2,))
+        if not np.all((self.support_size > 0) & (self.support_size <= [self.center_width, self.center_height])):
+            raise ValueError("Support must fit inside the protected electronics rectangle.")
         X, Y = self.coords[:, 0], self.coords[:, 1]
         tol = 1e-9
-        cnodes = np.where((np.abs(X - L / 2) <= center / 2 + tol) &
-                          (np.abs(Y - L / 2) <= center / 2 + tol))[0]
+        cnodes = np.where((np.abs(X - L / 2) <= self.support_size[0] / 2 + tol) &
+                          (np.abs(Y - L / 2) <= self.support_size[1] / 2 + tol))[0]
+        if not cnodes.size:
+            raise ValueError("Mesh has no node inside the support footprint.")
         self.fixed = np.concatenate([3 * cnodes, 3 * cnodes + 1, 3 * cnodes + 2])
         self.free = np.setdiff1d(np.arange(self.ndof), self.fixed)
 
@@ -145,9 +153,16 @@ def volume(chassis, x, H, Hs):
     return rho.mean()                             # equal-area elements: mean density
 
 
+def mirror_average(field, n):
+    """Mean derivative in each orbit of elements reflected about the two midlines."""
+    grid = field.reshape(n, n)
+    pair = (grid + grid[:, ::-1]) / 2
+    return ((pair + pair[::-1, :]) / 2).ravel()
+
+
 def optimize(chassis, volfrac=0.3, p=3.0, rmin=None, move=0.2, max_iter=200,
              tol=0.01, Emin_ratio=1e-9, verbose=True, start_full=False, shrink=0.02,
-             keep_snapshots=False):
+             keep_snapshots=False, mirror_symmetry=False):
     """Run SIMP with OC updates. Returns final densities and the iteration history.
 
     start_full = True starts from a completely solid plate and lowers the material
@@ -176,10 +191,18 @@ def optimize(chassis, volfrac=0.3, p=3.0, rmin=None, move=0.2, max_iter=200,
     dV_drho = np.ones(chassis.ne)
     dV_drho[chassis.passive] = 0.0
     dV_dx = H.T @ (dV_drho / Hs)
+    if mirror_symmetry:
+        if not np.array_equal(chassis.passive, mirror_average(chassis.passive.astype(float), chassis.n)):
+            raise ValueError("Mirror symmetry requires symmetric passive regions.")
+        dV_dx = mirror_average(dV_dx, chassis.n)
 
     history = []
     for it in range(1, max_iter + 1):
         C, dC_dx, rho, U = compliance_and_sensitivity(chassis, x, H, Hs, p, Emin_ratio)
+        if mirror_symmetry:
+            # For tied variables the OC ratio uses group sums; the common group
+            # size cancels when both objective and volume derivatives are averaged.
+            dC_dx = mirror_average(dC_dx, chassis.n)
         if keep_snapshots:
             snapshots.append((it - 1, rho.copy(), rho.mean()))
         target = max(volfrac, 1.0 - shrink * it) if start_full else volfrac

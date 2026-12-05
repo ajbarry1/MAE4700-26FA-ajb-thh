@@ -2,6 +2,8 @@
 
 ## 1. Purpose
 
+**Current symmetric run, December 5, 2026.** Eight automated tests passed. The centered 15 mm fixture fixes 49 nodes, and the maneuver cases treat all four corners equally. At the 0.5 density cutoff the final frame is one connected component with zero mismatches across either centerline. The earlier fixture and benchmark records are identified below.
+
 Verify the numerical implementation with complementary tests and record the
 evidence supporting milestone acceptance.
 
@@ -35,9 +37,9 @@ Test statuses:
 | Cantilever strip | 5.6490 mm tip displacement on the 80 × 8 mesh versus 5.7143 mm from beam theory. |
 | Square cantilever | 0.53039 mm edge-average tip displacement on the 64 × 64 mesh. Independent ANSYS comparison remains open. |
 | Clamped square plate | Normalized center deflection of 0.001268 on the 64 × 64 mesh at t/L = 0.01. The saved thickness sweep also compares MITC4 with plain Q4 shear. |
-| Sensitivities | Maximum reported relative difference of 0.0092% for six sampled elements. |
+| Sensitivities | The 16 × 16 generic derivative check in the chassis summary uses the legacy full-center fixture. A separate 40 × 40 check used the 10 × 10 mm patch, the two chassis load cases, a 7.5 mm filter, and six sampled design variables. Maximum relative differences from centered finite differences were 1.94e-7, 6.31e-6, and 9.78e-5 at steps 1e-3, 1e-4, and 1e-5, respectively. |
 
-Sources are the [benchmark run summary](Claude%20Outputs/plate_topopt%20%281%29/plate_topopt/results/verification_summary.txt) and [chassis run summary](Claude%20Outputs/plate_topopt%20%281%29/plate_topopt/results/chassis_summary.txt). The six automated tests are present in [test_solver.py](Claude%20Outputs/plate_topopt%20%281%29/plate_topopt/test_solver.py). A pytest execution log, environment record, and formal milestone acceptance are still outstanding. The detailed matrices below retain the original planned checks and acceptance criteria.
+Sources are the [benchmark run summary](Claude%20Outputs/plate_topopt%20%281%29/plate_topopt/results/verification_summary.txt) and [chassis run summary](Claude%20Outputs/plate_topopt%20%281%29/plate_topopt/results/chassis_summary.txt). The automated tests are present in [test_solver.py](Claude%20Outputs/plate_topopt%20%281%29/plate_topopt/test_solver.py). Seven tests passed after adding a support-footprint check (NumPy 2.5.3, SciPy 1.18.1). The protected center covers 560 elements and 615 nodes on the 80 × 80 mesh. The new fixture clamps 25 nodes (75 DOFs). Formal milestone acceptance remains open. The detailed matrices below retain the original planned checks and acceptance criteria.
 
 A prior pass is evidence for the tested code state, not proof about every
 later version.

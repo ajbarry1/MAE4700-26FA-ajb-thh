@@ -36,7 +36,7 @@ log("SQUARE CHASSIS SETUP")
 log("=" * 70)
 log(f"Plate {L*1e3:.0f} x {L*1e3:.0f} mm, t = {t*1e3:.1f} mm, E = {ch.E/1e9:.0f} GPa, nu = {ch.nu}")
 log(f"Mesh {n} x {n} MITC4 elements (element size {ch.h*1e3:.2f} mm), {ch.ndof} DOFs")
-log(f"Motor pads {ch.pad*1e3:.0f} mm squares at the corners; center {ch.center*1e3:.0f} mm square clamped")
+log(f"Motor pads {ch.pad*1e3:.0f} mm squares at the corners; center {ch.center_width*1e3:.0f} x {ch.center_height*1e3:.0f} mm rectangle protected; clamp {ch.support_size[0]*1e3:.0f} x {ch.support_size[1]*1e3:.0f} mm")
 log(f"Fixed solid regions = {100*ch.passive.mean():.1f}% of the plate")
 log(f"Load case 1 thrusts [N]: {SETUP['thrusts'][0]}; case 2: {SETUP['thrusts'][1]}; weights {SETUP['weights']}")
 log(f"Total load: case 1 = {ch.F[0].sum():.2f} N, case 2 = {ch.F[1].sum():.2f} N")
@@ -59,9 +59,9 @@ def evaluate(density, label):
     C = sum(w * F @ u for w, F, u in zip(ch.weights, ch.F, U))
     pad_w = [max(np.mean(u[3 * np.unique(ch.conn[pe])]) for pe in ch.pad_elems) for u in U]
     # peak stress in solid elements away from the clamped center region
-    solid = (rho > 0.5) & ~np.isin(np.arange(ch.ne), ch.center_elems)
-    near_center = (np.abs(ch.xc[:, 0] - L/2) < ch.center/2 + 2*ch.h) & \
-                  (np.abs(ch.xc[:, 1] - L/2) < ch.center/2 + 2*ch.h)
+    solid = rho > 0.5
+    near_center = (np.abs(ch.xc[:, 0] - L/2) < ch.support_size[0]/2 + 2*ch.h) & \
+                  (np.abs(ch.xc[:, 1] - L/2) < ch.support_size[1]/2 + 2*ch.h)
     vm = [ch.stress(u) for u in U]
     vm_max = [v[solid & ~near_center].max() for v in vm]
     frac = rho.mean()
@@ -84,7 +84,7 @@ def plot_density(rho, title, fname):
 results = {}
 for vf in VOLFRACS:
     log(f"\nOPTIMIZING: volume fraction {vf}")
-    res = optimize(ch, volfrac=vf, max_iter=300)
+    res = optimize(ch, volfrac=vf, max_iter=1000 if vf == 0.5 else 300)
     results[vf] = res
     h = res["history"]
     status = "converged (max change < 0.01)" if h[-1, 3] < 0.01 else "stopped at the iteration limit"
