@@ -1,7 +1,7 @@
 # Plate topology optimization code: plain-English walkthrough
 
 This folder is the complete Python solver for the MAE 4700 drone chassis project.
-Start with the [project overview](../../../README.md) and the [results index](results/README.md) to identify the configuration behind each figure.
+Start with the [project overview](../README.md) and the [results index](results/README.md) to identify the configuration behind each figure.
 
 ## How to run it
 
@@ -105,7 +105,7 @@ Plots:
 
 ### Archived chassis example (previous 50 mm square center)
 
-The examples below describe the original geometry. For the current 100 × 35 mm electronics region with a 10 × 10 mm fixture, use [the regenerated chassis summary](results/chassis_summary.txt), [iteration snapshots](results/evolution_snapshots.png), and [animation](results/evolution.gif).
+The examples below describe the original geometry. The earlier run with a 100 × 35 mm electronics region and a 10 × 10 mm fixture has a [chassis summary](results/chassis_summary.txt). Its iteration snapshots and animation are in the [Google Drive archive](https://drive.google.com/file/d/1Y0S8Olo2poAAYMmuhbpzqFyePQjDe_uo/view).
 Setup: 200 x 200 x 3 mm plate, E = 60 GPa, nu = 0.3, 30 mm motor pads, 50 mm clamped
 center, 80 x 80 mesh. Case 1: all motors 10 N. Case 2: one motor 10 N, three at 5 N.
 

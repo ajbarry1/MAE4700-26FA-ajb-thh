@@ -4,7 +4,7 @@ Use these results for slides 11–13 and the corresponding speaker notes. The so
 
 ## Slide 11 · The optimizer reached the material budget at iteration 35 and stopped at 97
 
-![Iteration history](11_optimizer_history.png)
+Figure file in the [Google Drive archive](https://drive.google.com/file/d/1Y0S8Olo2poAAYMmuhbpzqFyePQjDe_uo/view) — `11_optimizer_history.png`.
 
 | Completed iteration | Filtered material | Weighted compliance (N·m) | Maximum design change |
 |---:|---:|---:|---:|
@@ -19,7 +19,7 @@ The history pairs each physical density with its own compliance solve. The 0.047
 
 ## Slide 12 · Mesh refinement changed pad deflection by about 2% and peak stress by about 15%
 
-![Mesh sensitivity](12_mesh_sensitivity.png)
+Figure file in the Drive archive — `12_mesh_sensitivity.png`.
 
 | Thresholded frame metric | 80 × 80 | 160 × 160 | Change from coarse |
 |---|---:|---:|---:|
@@ -38,7 +38,7 @@ The history pairs each physical density with its own compliance solve. The 0.047
 
 ## Slide 13 · Five-case compliance and material derivatives agree with finite differences
 
-![Directional derivative verification](13_derivative_check.png)
+Figure file in the Drive archive — `13_derivative_check.png`.
 
 **Speaker note.** On the production 80 × 80 mesh, test a seeded symmetric interior design along three directions. The first perturbs four reflected cells beside the electronics, the second perturbs four reflected interior cells and the third perturbs all 5,264 designable cells. Each perturbation preserves symmetry and the protected regions. Solve all five load cases for both signs of every step. Compare the central difference with the analytical derivative projected along that direction. The compliance calculation applies the filter chain rule and the material derivative uses mean physical volume fraction.
 

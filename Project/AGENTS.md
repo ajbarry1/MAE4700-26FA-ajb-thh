@@ -38,7 +38,7 @@ These rules also apply to Markdown files. The user controls Git commits.
 
 Read the relevant documents before proposing work:
 
-- `PROJECT_PLAN.md`: milestone dependencies, acceptance gates, and status.
+- `PROJECT_PLAN.md` in the [Google Drive project archive](https://drive.google.com/file/d/1Y0S8Olo2poAAYMmuhbpzqFyePQjDe_uo/view): milestone dependencies, acceptance gates, and status.
 - `MODEL_ASSUMPTIONS.md`: approved decisions, conventions, and unresolved inputs.
 - `VERIFICATION.md`: test definitions, acceptance criteria, and actual evidence.
 - `README.md`: project scope and public status.

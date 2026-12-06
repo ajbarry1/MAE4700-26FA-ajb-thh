@@ -1,3 +1,16 @@
 .mpl-cache/
 __pycache__/
 .pytest_cache/
+
+# Generated graphics and report exports belong in the shared Drive folder.
+*.png
+*.gif
+*.jpg
+*.jpeg
+*.webp
+*.svg
+*.pdf
+*.ppt
+*.pptx
+*.doc
+*.docx
