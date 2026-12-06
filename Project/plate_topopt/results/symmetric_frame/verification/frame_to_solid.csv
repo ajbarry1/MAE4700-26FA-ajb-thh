@@ -1,0 +1,17 @@
+n,metric,frame_to_solid
+80,mass_g,0.289375
+80,weighted_compliance_Nm,5.991239696746543
+80,equal_largest_pad_mean_mm,6.061477046387075
+80,worst_maneuver_largest_pad_mean_mm,5.357708502314755
+80,equal_electronics_max_abs_mm,4.178814462439797
+80,worst_maneuver_electronics_max_abs_mm,3.4770863011397335
+80,equal_peak_vM_MPa,4.798239460205471
+80,worst_maneuver_peak_vM_MPa,4.00820029847482
+160,mass_g,0.289375
+160,weighted_compliance_Nm,6.102662825092813
+160,equal_largest_pad_mean_mm,6.174366716145056
+160,worst_maneuver_largest_pad_mean_mm,5.453420957378499
+160,equal_electronics_max_abs_mm,4.210938386605031
+160,worst_maneuver_electronics_max_abs_mm,3.50202071611248
+160,equal_peak_vM_MPa,5.361226090925565
+160,worst_maneuver_peak_vM_MPa,4.399491114656953
