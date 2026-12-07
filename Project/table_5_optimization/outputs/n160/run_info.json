@@ -1,0 +1,15 @@
+{
+  "n": 160,
+  "element_size_mm": 1.25,
+  "elements": 25600,
+  "dofs": 77763,
+  "fixed_nodes": 169,
+  "rmin_m": 0.0075,
+  "iterations": 328,
+  "final_change": 0.009899234829552128,
+  "final_weighted_compliance_Nm": 0.047364233152550506,
+  "wall_time_s": 1685.2,
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "scipy": "1.18.1"
+}

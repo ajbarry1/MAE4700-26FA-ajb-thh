@@ -1,0 +1,5 @@
+# Versions used for the audit runs (Python 3.13.18). Other recent versions should give the same
+# results to about 1e-9 in the densities; exact bit-for-bit agreement is not guaranteed.
+numpy==2.5.3
+scipy==1.18.1
+matplotlib==3.11.2

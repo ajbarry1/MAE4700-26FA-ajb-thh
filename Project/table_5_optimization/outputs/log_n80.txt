@@ -1,0 +1,25 @@
+  it   1   C = 6.5826e-03 N*m   volume = 0.9800   change = 0.2000
+  it  10   C = 9.0275e-03 N*m   volume = 0.8000   change = 0.1189
+  it  20   C = 1.6121e-02 N*m   volume = 0.6000   change = 0.1688
+  it  30   C = 2.8041e-02 N*m   volume = 0.4000   change = 0.2000
+  it  40   C = 4.9196e-02 N*m   volume = 0.3000   change = 0.1943
+  it  50   C = 4.7714e-02 N*m   volume = 0.3000   change = 0.0486
+  it  60   C = 4.7505e-02 N*m   volume = 0.3000   change = 0.0933
+  it  70   C = 4.7361e-02 N*m   volume = 0.3000   change = 0.0185
+  it  80   C = 4.7340e-02 N*m   volume = 0.3000   change = 0.0258
+  it  90   C = 4.7309e-02 N*m   volume = 0.3000   change = 0.0633
+{
+  "n": 80,
+  "element_size_mm": 2.5,
+  "elements": 6400,
+  "dofs": 19683,
+  "fixed_nodes": 49,
+  "rmin_m": 0.0075,
+  "iterations": 97,
+  "final_change": 0.009432009229564775,
+  "final_weighted_compliance_Nm": 0.047280355617879445,
+  "wall_time_s": 52.8,
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "scipy": "1.18.1"
+}

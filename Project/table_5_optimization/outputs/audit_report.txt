@@ -1,0 +1,108 @@
+CONFIGURATION CHECK (values read from the model the code builds)
+==============================================================================
+
+Mesh 80 x 80: element size 2.500 mm, 6400 elements, 19683 DOFs
+  plate 200.0 x 200.0 mm, t = 3.0 mm, E = 60 GPa, nu = 0.30, density 1600 kg/m^3
+  motor pad 1: 30.0 x 30.0 mm (900 mm^2), centroid (15.0, 15.0) mm
+  motor pad 2: 30.0 x 30.0 mm (900 mm^2), centroid (185.0, 15.0) mm
+  motor pad 3: 30.0 x 30.0 mm (900 mm^2), centroid (185.0, 185.0) mm
+  motor pad 4: 30.0 x 30.0 mm (900 mm^2), centroid (15.0, 185.0) mm
+  electronics rectangle: 100.0 x 35.0 mm, centered at (100.0, 100.0) mm
+  fixture: 49 nodes spanning x 92.50-107.50 mm, y 92.50-107.50 mm; restrained DOFs ['w', 'theta_x', 'theta_y']
+  protected (passive) fraction 0.1775; passive regions mirror-symmetric: True
+  load case 1: pad thrusts [10.0, 10.0, 10.0, 10.0] N, weight 0.5
+  load case 2: pad thrusts [10.0, 5.0, 5.0, 5.0] N, weight 0.125
+  load case 3: pad thrusts [5.0, 10.0, 5.0, 5.0] N, weight 0.125
+  load case 4: pad thrusts [5.0, 5.0, 10.0, 5.0] N, weight 0.125
+  load case 5: pad thrusts [5.0, 5.0, 5.0, 10.0] N, weight 0.125
+
+Mesh 160 x 160: element size 1.250 mm, 25600 elements, 77763 DOFs
+  plate 200.0 x 200.0 mm, t = 3.0 mm, E = 60 GPa, nu = 0.30, density 1600 kg/m^3
+  motor pad 1: 30.0 x 30.0 mm (900 mm^2), centroid (15.0, 15.0) mm
+  motor pad 2: 30.0 x 30.0 mm (900 mm^2), centroid (185.0, 15.0) mm
+  motor pad 3: 30.0 x 30.0 mm (900 mm^2), centroid (185.0, 185.0) mm
+  motor pad 4: 30.0 x 30.0 mm (900 mm^2), centroid (15.0, 185.0) mm
+  electronics rectangle: 100.0 x 35.0 mm, centered at (100.0, 100.0) mm
+  fixture: 169 nodes spanning x 92.50-107.50 mm, y 92.50-107.50 mm; restrained DOFs ['w', 'theta_x', 'theta_y']
+  protected (passive) fraction 0.1775; passive regions mirror-symmetric: True
+  load case 1: pad thrusts [10.0, 10.0, 10.0, 10.0] N, weight 0.5
+  load case 2: pad thrusts [10.0, 5.0, 5.0, 5.0] N, weight 0.125
+  load case 3: pad thrusts [5.0, 10.0, 5.0, 5.0] N, weight 0.125
+  load case 4: pad thrusts [5.0, 5.0, 10.0, 5.0] N, weight 0.125
+  load case 5: pad thrusts [5.0, 5.0, 5.0, 10.0] N, weight 0.125
+
+
+TABLE 5 CHECK (reproduced values are unrounded; changes use unrounded values)
+==============================================================================
+Iteration at stopping criterion []
+   80x80 : reported 97, reproduced 97, diff +0
+  160x160: reported 328, reproduced 328, diff +0
+Material kept after thresholding [%]
+   80x80 : reported 28.9, reproduced 28.9375, diff +0.0375
+  160x160: reported 29.0, reproduced 29.0469, diff +0.0469
+  change 80 -> 160: reproduced +0.38%  (from rounded reported values: +0.35%)
+Mass after thresholding [g]
+   80x80 : reported 55.6, reproduced 55.56, diff -0.04
+  160x160: reported 55.8, reproduced 55.77, diff -0.03
+  change 80 -> 160: reproduced +0.38%  (from rounded reported values: +0.36%)
+Weighted compliance before thresholding [N m]
+   80x80 : reported 0.04728, reproduced 0.0472804, diff +3.56e-07
+  160x160: reported 0.04736, reproduced 0.0473642, diff +4.23e-06
+  change 80 -> 160: reproduced +0.18%  (from rounded reported values: +0.17%)
+Weighted compliance after binary reanalysis [N m]
+   80x80 : reported 0.03944, reproduced 0.0394377, diff -2.25e-06
+  160x160: reported 0.03876, reproduced 0.038758, diff -2.04e-06
+  change 80 -> 160: reproduced -1.72%  (from rounded reported values: -1.72%)
+Largest mean pad deflection, equal thrust [mm]
+   80x80 : reported 1.37, reproduced 1.36966, diff -0.000342
+  160x160: reported 1.346, reproduced 1.3459, diff -0.000104
+  change 80 -> 160: reproduced -1.73%  (from rounded reported values: -1.75%)
+Largest mean pad deflection, worst maneuver [mm]
+   80x80 : reported 1.395, reproduced 1.39477, diff -0.000228
+  160x160: reported 1.372, reproduced 1.37181, diff -0.000187
+  change 80 -> 160: reproduced -1.65%  (from rounded reported values: -1.65%)
+Peak surface von Mises, equal thrust [MPa]
+   80x80 : reported 33.3, reproduced 33.337, diff +0.037
+  160x160: reported 35.7, reproduced 35.6513, diff -0.0487
+  change 80 -> 160: reproduced +6.94%  (from rounded reported values: +7.21%)
+99th-percentile surface von Mises, equal thrust [MPa]
+   80x80 : reported 26.3, reproduced 26.267, diff -0.033
+  160x160: reported 26.0, reproduced 25.9646, diff -0.0354
+  change 80 -> 160: reproduced -1.15%  (from rounded reported values: -1.14%)
+
+80x80: binary frame connected parts = 1, mirror-symmetric = True, stress population = 1752 solid elements outside the 5 mm fixture buffer; worst maneuver is case 3 (cases 2-5 are mirror images)
+   pad means case 1 [mm]: [1.3697, 1.3697, 1.3697, 1.3697]
+   pad means case 2 [mm]: [1.3948, 0.6848, 0.6862, 0.6584]
+   stopping: first iteration with change < 0.01 at V* = 0.3: 97 (change 0.00943); history ends at iteration 97; optimizer final C (run_info) 4.7280355618e-02, recomputed 4.7280355618e-02
+
+160x160: binary frame connected parts = 1, mirror-symmetric = True, stress population = 7036 solid elements outside the 5 mm fixture buffer; worst maneuver is case 2 (cases 2-5 are mirror images)
+   pad means case 1 [mm]: [1.3459, 1.3459, 1.3459, 1.3459]
+   pad means case 2 [mm]: [1.3718, 0.6728, 0.6744, 0.6458]
+   stopping: first iteration with change < 0.01 at V* = 0.3: 328 (change 0.00990); history ends at iteration 328; optimizer final C (run_info) 4.7364233153e-02, recomputed 4.7364233153e-02
+
+
+PEAK STRESS LOCATION (equal thrust, case 1)
+==============================================================================
+80x80: peak 33.34 MPa at element center (118.75, 83.75) mm (4 mirror copies). Inside electronics rectangle: True, 1.25 mm from its nearest edge; 11.25 mm outside the fixture edge. Element just across the long edge (118.75, 81.25) mm has filtered density 0.491.
+160x160: peak 35.65 MPa at element center (83.12, 83.12) mm (4 mirror copies). Inside electronics rectangle: True, 0.62 mm from its nearest edge; 9.38 mm outside the fixture edge. Element just across the long edge (83.12, 81.88) mm has filtered density 0.500.
+
+
+FIXED-GEOMETRY REFINEMENT CHECK (80x80 binary frame subdivided onto 160x160, not re-optimized)
+==============================================================================
+  mass_g       recomputed 55.56   (repo claims 55.56)
+  C_binary     recomputed 0.040233   (repo claims 0.040233)
+  w_case1      recomputed 1.39716   (repo claims 1.397)
+  w_maneuver   recomputed 1.42357
+  vm_peak_1    recomputed 38.5852   (repo claims 38.59)
+  vm_p99_1     recomputed 26.8064
+  stress here uses the same 5 mm physical exclusion as Table 5; the repo study's exclusion rule is not known to this audit
+
+
+SENSITIVITY OF THE PEAK STRESS TO THE EXCLUSION RULE (equal thrust, fresh optimizations)
+==============================================================================
+  80x80: exclusion 2.5 mm (1 elements): peak 33.34 MPa, 99th percentile 27.44 MPa
+  80x80: exclusion 5.0 mm (2 elements): peak 33.34 MPa, 99th percentile 26.27 MPa
+  80x80: exclusion 7.5 mm (3 elements): peak 33.34 MPa, 99th percentile 26.27 MPa
+  160x160: exclusion 2.5 mm (2 elements): peak 35.65 MPa, 99th percentile 27.07 MPa
+  160x160: exclusion 5.0 mm (4 elements): peak 35.65 MPa, 99th percentile 25.96 MPa
+  160x160: exclusion 7.5 mm (6 elements): peak 35.65 MPa, 99th percentile 25.91 MPa
